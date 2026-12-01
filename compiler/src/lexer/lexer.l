@@ -1,0 +1,92 @@
+
+%{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "parser.tab.h"
+#include "error.h"
+%}
+
+%option yylineno
+
+DIGIT   [0-9]
+ID      [a-zA-Z_][a-zA-Z0-9_]*
+
+%x COMMENT
+
+%%
+
+[ \t\r\n]+                  ;
+
+"//".*                      ;
+
+"/*"                        { BEGIN(COMMENT); }
+<COMMENT>"*/"               { BEGIN(INITIAL); }
+<COMMENT>\n                 ;
+<COMMENT>.                  ;
+<COMMENT><<EOF>>            {
+                                report_error(ERR_LEXICAL, yylineno,
+                                             "Unterminated block comment");
+                                return 0;
+                            }
+
+"int"                       { return INT; }
+"float"                     { return FLOAT; }
+"bool"                      { return BOOL; }
+"if"                        { return IF; }
+"else"                      { return ELSE; }
+"while"                     { return WHILE; }
+"print"                     { return PRINT; }
+
+"true"                      { return TRUE; }
+"false"                     { return FALSE; }
+
+{DIGIT}+"."{DIGIT}+         {
+                                yylval.fval = atof(yytext);
+                                return FLOAT_VAL;
+                            }
+
+{DIGIT}+                    {
+                                yylval.ival = atoi(yytext);
+                                return INT_VAL;
+                            }
+
+{DIGIT}+{ID}                {
+                                report_error(ERR_LEXICAL, yylineno,
+                                             "Invalid token: %s", yytext);
+                            }
+
+{ID}                        {
+                                yylval.sval = strdup(yytext);
+                                return ID;
+                            }
+
+
+"=="                        { return EQ; }
+"!="                        { return NE; }
+"<="                        { return LE; }
+">="                        { return GE; }
+"<"                         { return LT; }
+">"                         { return GT; }
+"="                         { return ASSIGN; }
+
+
+"&&"                        { return AND; }
+"||"                        { return OR; }
+"!"                         { return '!'; }
+
+[+\-*/%]                    { return yytext[0]; }
+
+[(){};]                     { return yytext[0]; }
+
+.                           {
+                                report_error(ERR_LEXICAL, yylineno,
+                                             "Invalid character: %s", yytext);
+                            }
+
+%%
+
+int yywrap()
+{
+    return 1;
+}
