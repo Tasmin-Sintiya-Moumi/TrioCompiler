@@ -5,6 +5,22 @@
 #include <string.h>
 #include "parser.tab.h"
 #include "error.h"
+
+static int dump_tokens = 0;
+static int comment_line = 1;
+
+void lexer_set_dump(int on)
+{
+    dump_tokens = on;
+}
+
+#define TOKEN(category, tok)                         \
+    do {                                             \
+        if (dump_tokens)                             \
+            printf("%-12s %s\n", category, yytext);  \
+        return tok;                                  \
+    } while (0)
+
 %}
 
 %option yylineno
@@ -83,8 +99,14 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 ";"                         { return ';'; }
 
 .                           {
-                                report_error(ERR_LEXICAL, yylineno,
-                                             "Invalid character: %s", yytext);
+                                 if (isprint((unsigned char)yytext[0])) {
+                                    report_error(ERR_LEXICAL, yylineno,
+                                                 "Invalid character: %s",
+                                                 yytext);
+                                } else {
+                                    report_error(ERR_LEXICAL, yylineno,
+                                                 "Invalid non-printable character");
+                                }
                             }
 
 %%

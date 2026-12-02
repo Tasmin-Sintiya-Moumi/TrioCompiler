@@ -4,8 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrioCompiler</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
+   <header>
+    <div class="brand"><span class="logo">&lt;/&gt;</span><h1>TrioCompiler</h1></div>
+    <div class="controls">
+      <select id="language" aria-label="Language">
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="java">Java</option>
+      </select>
+      <button id="run">&#9654; Compile &amp; Run <small>Enter</small></button>
+    </div>
+  </header>
+
+  <div id="phases">
+    <div class="phase" data-phase="Lexical"><b>1</b>Lexical</div>
+    <div class="arrow">&rarr;</div>
+    <div class="phase" data-phase="Syntax"><b>2</b>Syntax</div>
+    <div class="arrow">&rarr;</div>
+    <div class="phase" data-phase="Semantic"><b>3</b>Semantic</div>
+    <div class="arrow">&rarr;</div>
+    <div class="phase" data-phase="ICG"><b>4</b>Intermediate code</div>
+    <div class="arrow">&rarr;</div>
+    <div class="phase" data-phase="Optimization"><b>5</b>Optimization</div>
+    <div class="arrow">&rarr;</div>
+    <div class="phase" data-phase="CodeGen"><b>6</b>Code generation</div>
+  </div>
+
+  <main>
+    <section class="panel">
+      <div class="panel-title">Code</div>
+      <div class="editor">
+        <pre id="gutter" aria-hidden="true">1</pre>
+        <textarea id="code" spellcheck="false" wrap="off"></textarea>
+      </div>
+      <div id="input-box">
+        <div class="panel-title">User Input</div>
+        <textarea id="stdin" rows="4" spellcheck="false" placeholder="Enter input values here(one per line or separated by spaces)"></textarea>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">Result</div>
+      <div id="tabs"></div>
+      <pre id="result">Press Compile &amp; Run to see the result.</pre>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script> 
 </body>
 </html>
