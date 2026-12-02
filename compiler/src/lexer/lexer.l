@@ -48,7 +48,7 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 {DIGIT}+                    {
                                 yylval.ival = atoi(yytext);
-                                return INT_VAL;
+                                return INTEGER_VAL;
                             }
 
 {DIGIT}+{ID}                {
