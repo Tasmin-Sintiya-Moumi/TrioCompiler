@@ -75,9 +75,12 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 "||"                        { return OR; }
 "!"                         { return '!'; }
 
+
 [+\-*/%]                    { return yytext[0]; }
 
 [(){};]                     { return yytext[0]; }
+
+";"                         { return ';'; }
 
 .                           {
                                 report_error(ERR_LEXICAL, yylineno,
