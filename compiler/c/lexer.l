@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "parser.tab.h"
 #include "error.h"
 
@@ -34,6 +35,8 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 [ \t\r\n]+                  ;
 
+^[ \t]*#include[^\n]*       ;
+
 "//".*                      ;
 
 "/*"                        { BEGIN(COMMENT); }
@@ -53,6 +56,9 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 "else"                      { return ELSE; }
 "while"                     { return WHILE; }
 "print"                     { return PRINT; }
+"printf"                    { TOKEN("KEYWORD", PRINTF); }
+"scanf"                     { TOKEN("KEYWORD", SCANF); }
+"return"                    { TOKEN("KEYWORD", RETURN); }
 
 "true"                      { return TRUE; }
 "false"                     { return FALSE; }
@@ -77,6 +83,16 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
                                 return ID;
                             }
 
+\"([^\\\n"]|\\.)*\"         {
+                                yylval.sval = strdup(yytext);
+                                TOKEN("STRING", STRING_LIT);
+                            }
+
+\"([^\\\n"]|\\.)*           {
+                                report_error(ERR_LEXICAL, yylineno,
+                                             "Unterminated string literal");
+                            }
+
 
 "=="                        { return EQ; }
 "!="                        { return NE; }
@@ -94,9 +110,7 @@ ID      [a-zA-Z_][a-zA-Z0-9_]*
 
 [+\-*/%]                    { return yytext[0]; }
 
-[(){};]                     { return yytext[0]; }
-
-";"                         { return ';'; }
+[(){};,&]                     { return yytext[0]; }
 
 .                           {
                                  if (isprint((unsigned char)yytext[0])) {
