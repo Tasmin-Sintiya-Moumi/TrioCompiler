@@ -1,0 +1,11 @@
+{
+  "name": "TrioCompiler -backend",
+  "version": "1.0.0",
+  "description": "Node.js backend for the C / C++ / Java compiler project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "license": "MIT"
+}
