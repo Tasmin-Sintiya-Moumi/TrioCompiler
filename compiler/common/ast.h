@@ -7,13 +7,14 @@ typedef enum {
     T_UNKNOWN = 0,
     T_INT,
     T_FLOAT,
+    T_DOUBLE,
     T_BOOL,
     T_ERROR
 } Type;
 
 typedef enum {
     N_PROGRAM, N_BLOCK, N_DECL, N_ASSIGN, N_IF, N_WHILE, N_PRINT,
-    N_BINARY, N_UNARY, N_INT_LIT, N_FLOAT_LIT, N_BOOL_LIT, N_VAR, N_STRING_LIT, N_INPUT
+    N_BINARY, N_UNARY, N_INT_VAL, N_FLOAT_VAL, N_BOOL, N_VAR, N_STRING, N_INPUT
 } NodeKind;
 
 typedef enum {
@@ -38,9 +39,9 @@ typedef struct Node {
 } Node;
 
 Node *ast_new(NodeKind kind, int line);
-Node *ast_int_lit(long value, int line);
-Node *ast_float_lit(double value, int line);
-Node *ast_bool_lit(int value, int line);
+Node *ast_int_val(long value, int line);
+Node *ast_float_val(double value, int line);
+Node *ast_bool(int value, int line);
 Node *ast_var(char *name, int line);
 Node *ast_unary(Op op, Node *operand, int line);
 Node *ast_binary(Op op, Node *left, Node *right, int line);

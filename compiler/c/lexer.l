@@ -1,131 +1,128 @@
 
 %{
+#include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
-#include "parser.tab.h"
+#include "ast.h"
 #include "error.h"
+#include "parser.tab.h"
 
 static int dump_tokens = 0;
-static int comment_line = 1;
+static int comment_start_line = 0;
+
+static void invalid_char(int c);
 
 void lexer_set_dump(int on)
 {
     dump_tokens = on;
 }
 
-#define TOKEN(category, tok)                         \
-    do {                                             \
-        if (dump_tokens)                             \
-            printf("%-12s %s\n", category, yytext);  \
-        return tok;                                  \
+#define TOKEN(category, tok)                                                   \
+    do {                                                                       \
+        if (dump_tokens)                                                       \
+            printf("%4d  %-10s %s\n", yylineno, category, yytext);             \
+        return (tok);                                                          \
     } while (0)
 
+#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
 %}
 
-%option yylineno
+%option noyywrap yylineno
+
+%x BLOCK_COMMENT
 
 DIGIT   [0-9]
-ID      [a-zA-Z_][a-zA-Z0-9_]*
-
-%x COMMENT
+ID  [a-zA-Z_][a-zA-Z0-9_]*
 
 %%
 
-[ \t\r\n]+                  ;
+[ \t\r\n]+                  { }
 
-^[ \t]*#include[^\n]*       ;
+^[ \t]*"#"[ \t]*"include".*   { }
 
-"//".*                      ;
+"//".*                      { }
 
-"/*"                        { BEGIN(COMMENT); }
-<COMMENT>"*/"               { BEGIN(INITIAL); }
-<COMMENT>\n                 ;
-<COMMENT>.                  ;
-<COMMENT><<EOF>>            {
-                                report_error(ERR_LEXICAL, yylineno,
-                                             "Unterminated block comment");
-                                return 0;
+"/*"                        { comment_start_line = yylineno; BEGIN(BLOCK_COMMENT); }
+<BLOCK_COMMENT>"*/"         { BEGIN(INITIAL); }
+<BLOCK_COMMENT>[^*\n]+      { }
+<BLOCK_COMMENT>"*"          { }
+<BLOCK_COMMENT>\n           { }
+<BLOCK_COMMENT><<EOF>>      {
+                                report_error(ERR_LEXICAL, comment_start_line,
+                                             "Unterminated block comment (it is never closed with */)");
+                                BEGIN(INITIAL);
+                                yyterminate();
                             }
 
-"int"                       { return INT; }
-"float"                     { return FLOAT; }
-"bool"                      { return BOOL; }
-"if"                        { return IF; }
-"else"                      { return ELSE; }
-"while"                     { return WHILE; }
-"print"                     { return PRINT; }
+"int"                       { TOKEN("KEYWORD", INT); }
+"float"                     { TOKEN("KEYWORD", FLOAT); }
+"double"                    { TOKEN("KEYWORD", DOUBLE); }
+"void"                      { TOKEN("KEYWORD", VOID); }
+"if"                        { TOKEN("KEYWORD", IF); }
+"else"                      { TOKEN("KEYWORD", ELSE); }
+"while"                     { TOKEN("KEYWORD", WHILE); }
+"return"                    { TOKEN("KEYWORD", RETURN); }
+"main"                      { TOKEN("KEYWORD", MAIN); }
 "printf"                    { TOKEN("KEYWORD", PRINTF); }
 "scanf"                     { TOKEN("KEYWORD", SCANF); }
-"return"                    { TOKEN("KEYWORD", RETURN); }
 
-"true"                      { return TRUE; }
-"false"                     { return FALSE; }
+{ID}                        { yylval.sval = strdup(yytext); TOKEN("ID", ID); }
 
-{DIGIT}+"."{DIGIT}+         {
-                                yylval.fval = atof(yytext);
-                                return FLOAT_VAL;
-                            }
+{DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_VAL", FLOAT_VAL); }
 
 {DIGIT}+                    {
-                                yylval.ival = atoi(yytext);
-                                return INTEGER_VAL;
+                                errno = 0;
+                                yylval.ival = strtol(yytext, NULL, 10);
+                                if (errno == ERANGE)
+                                    report_error(ERR_LEXICAL, yylineno,
+                                                 "Integer literal '%s' is out of range", yytext);
+                                TOKEN("INT_VAL", INT_VAL);
                             }
+
+\"([^"\\\n]|\\.)*\"         { yylval.sval = strdup(yytext); TOKEN("STRING", STRING); }
+\"([^"\\\n]|\\.)*           {
+                                report_error(ERR_LEXICAL, yylineno,
+                                             "Unterminated string literal (the closing quote is missing)");
+                            }
+
+
+"=="                        { TOKEN(" RELATIONAL OPERATOR", EQ); }
+"!="                        { TOKEN("RELATIONAL OPERATOR", NE); }
+"<="                        { TOKEN("RELATIONAL OPERATOR", LE); }
+">="                        { TOKEN("RELATIONAL OPERATOR", GE); }
+"<"                         { TOKEN("RELATIONAL OPERATOR", LT); }
+">"                         { TOKEN("RELATIONAL OPERATOR", GT); }
+
+"="                         { TOKEN("ASSIGNMENT OPERATOR", yytext[0]); }
+
+[-+*/%]                     { TOKEN("ARITHMETIC OPERATOR", yytext[0]); }
+
+"&&"                        { TOKEN("LOGICAL OPERATOR", AND); }
+"||"                        { TOKEN("LOGICAL OPERATOR", OR); }
+"!"                         { TOKEN("LOGICAL OPERATOR", NOT); }
+
+[(){};,&]                   { TOKEN("SPECIAL", yytext[0]); }
 
 {DIGIT}+{ID}                {
                                 report_error(ERR_LEXICAL, yylineno,
-                                             "Invalid token: %s", yytext);
+                                             "Invalid token '%s': an identifier cannot start with a digit", yytext);
                             }
 
-{ID}                        {
-                                yylval.sval = strdup(yytext);
-                                return ID;
-                            }
-
-\"([^\\\n"]|\\.)*\"         {
-                                yylval.sval = strdup(yytext);
-                                TOKEN("STRING", STRING_LIT);
-                            }
-
-\"([^\\\n"]|\\.)*           {
+{DIGIT}+"."                 {
                                 report_error(ERR_LEXICAL, yylineno,
-                                             "Unterminated string literal");
+                                             "Malformed floating-point literal '%s': digits are required after the decimal point", yytext);
                             }
 
-
-"=="                        { return EQ; }
-"!="                        { return NE; }
-"<="                        { return LE; }
-">="                        { return GE; }
-"<"                         { return LT; }
-">"                         { return GT; }
-"="                         { return ASSIGN; }
-
-
-"&&"                        { return AND; }
-"||"                        { return OR; }
-"!"                         { return '!'; }
-
-
-[+\-*/%]                    { return yytext[0]; }
-
-[(){};,&]                     { return yytext[0]; }
-
-.                           {
-                                 if (isprint((unsigned char)yytext[0])) {
-                                    report_error(ERR_LEXICAL, yylineno,
-                                                 "Invalid character: %s",
-                                                 yytext);
-                                } else {
-                                    report_error(ERR_LEXICAL, yylineno,
-                                                 "Invalid non-printable character");
-                                }
-                            }
+.                           { invalid_char((unsigned char)yytext[0]); }
 
 %%
 
-int yywrap()
+static void invalid_char(int c)
 {
-    return 1;
+    if (isprint(c))
+        report_error(ERR_LEXICAL, yylineno, "Invalid character '%c'", c);
+    else
+        report_error(ERR_LEXICAL, yylineno, "Invalid character (code 0x%02X)", (unsigned)c);
 }

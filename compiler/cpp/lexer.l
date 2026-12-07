@@ -56,10 +56,10 @@ IDCHAR  [A-Za-z0-9_]
                                 yyterminate();
                             }
 
-"int"                       { TOKEN("KEYWORD", INT_KW); }
-"float"                     { TOKEN("KEYWORD", FLOAT_KW); }
-"double"                    { TOKEN("KEYWORD", FLOAT_KW); }
-"bool"                      { TOKEN("KEYWORD", BOOL_KW); }
+"int"                       { TOKEN("KEYWORD", INT); }
+"float"                     { TOKEN("KEYWORD", FLOAT); }
+"double"                    { TOKEN("KEYWORD", DOUBLE); }
+"bool"                      { TOKEN("KEYWORD", BOOL); }
 "void"                      { TOKEN("KEYWORD", VOID); }
 "if"                        { TOKEN("KEYWORD", IF); }
 "else"                      { TOKEN("KEYWORD", ELSE); }
@@ -75,12 +75,12 @@ IDCHAR  [A-Za-z0-9_]
 "std::cout"                 { TOKEN("KEYWORD", COUT); }
 "endl"                      { TOKEN("KEYWORD", ENDL); }
 "std::endl"                 { TOKEN("KEYWORD", ENDL); }
-"true"                      { TOKEN("BOOL_LIT", TRUE_KW); }
-"false"                     { TOKEN("BOOL_LIT", FALSE_KW); }
+"true"                      { TOKEN("BOOL", TRUE); }
+"false"                     { TOKEN("BOOL", FALSE); }
 
 {LETTER}{IDCHAR}*           { yylval.sval = strdup(yytext); TOKEN("IDENT", IDENT); }
 
-{DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_LIT", FLOAT_LIT); }
+{DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_VAL", FLOAT_VAL); }
 
 {DIGIT}+                    {
                                 errno = 0;
@@ -88,19 +88,28 @@ IDCHAR  [A-Za-z0-9_]
                                 if (errno == ERANGE)
                                     report_error(ERR_LEXICAL, yylineno,
                                                  "Integer literal '%s' is out of range", yytext);
-                                TOKEN("INT_LIT", INT_LIT);
+                                TOKEN("INT_LIT", INT_VAL);
                             }
 
-"&&"                        { TOKEN("OPERATOR", AND); }
-"||"                        { TOKEN("OPERATOR", OR); }
-"=="                        { TOKEN("OPERATOR", EQ); }
-"!="                        { TOKEN("OPERATOR", NE); }
-"<="                        { TOKEN("OPERATOR", LE); }
-">="                        { TOKEN("OPERATOR", GE); }
+
+"=="                        { TOKEN("RELATIONAL OPERATOR", EQ); }
+"!="                        { TOKEN("RELATIONAL OPERATOR", NE); }
+"<="                        { TOKEN("RELATIONAL OPERATOR", LE); }
+">="                        { TOKEN("RELATIONAL OPERATOR", GE); }
 "<<"                        { TOKEN("OPERATOR", SHL); }
 ">>"                        { TOKEN("OPERATOR", SHR); }
-\"([^\"\\\n]|\\.)*\" { yylval.sval = strdup(yytext); TOKEN("STRING_LIT", STRING_LIT); }
-[-+*/%<>=!]                 { TOKEN("OPERATOR", yytext[0]); }
+"<"                         { TOKEN("RELATIONAL OPERATOR", LT); }
+">"                         { TOKEN("RELATIONAL OPERATOR", GT); }
+
+"="                         { TOKEN("ASSIGNMENT OPERATOR", yytext[0]); }
+
+"&&"                        { TOKEN("LOGICAL OPERATOR", AND); }
+"||"                        { TOKEN("LOGICAL OPERATOR", OR); }
+"!"                         { TOKEN("LOGICAL OPERATOR", NOT); }
+
+
+\"([^\"\\\n]|\\.)*\" { yylval.sval = strdup(yytext); TOKEN("STRING", STRING); }
+[-+*/%]                 { TOKEN("OPERATOR", yytext[0]); }
 
 [(){};,]                    { TOKEN("DELIMITER", yytext[0]); }
 
