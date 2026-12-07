@@ -122,9 +122,9 @@ static Type check_expr(Node *e)
     Type result = T_ERROR;
 
     switch (e->kind) {
-    case N_INT_LIT:   result = T_INT;   break;
-    case N_FLOAT_LIT: result = T_FLOAT; break;
-    case N_BOOL_LIT:  result = T_BOOL;  break;
+    case N_INT_VAL:   result = T_INT;   break;
+    case N_FLOAT_VAL: result = T_FLOAT; break;
+    case N_BOOL:  result = T_BOOL;  break;
 
     case N_VAR: {
         Symbol *s = resolve(e->name, e->line);
@@ -234,8 +234,8 @@ static void check_stmt(Node *s)
                         if (spec == 'l' && *fp == 'f') spec = *fp++;
                         if ((spec == 'd' || spec == 'i' || spec == 'c') && t != T_INT && t != T_ERROR)
                             sem_error(a->line, "printf %%%c requires an int argument, found %s", spec, type_name(t));
-                        if (spec == 'f' && t != T_FLOAT && t != T_ERROR)
-                            sem_error(a->line, "printf %%f requires a float argument, found %s", type_name(t));
+                        if (spec == 'f' && t != T_FLOAT && t != T_DOUBLE && t != T_ERROR)
+                            sem_error(a->line, "printf %%f requires a floating-point argument, found %s", type_name(t));
                         break;
                     }
                 }
@@ -244,7 +244,7 @@ static void check_stmt(Node *s)
             if (actual != expected) sem_error(s->line, "printf has %d format specifier(s) but %d argument(s)", expected, actual);
         } else {
             for (Node *a = s->a; a; a = a->next)
-                if (a->kind != N_STRING_LIT) check_expr(a);
+                if (a->kind != N_STRING) check_expr(a);
         }
         break;
 
@@ -274,8 +274,10 @@ static void check_stmt(Node *s)
                             if (index++ == actual) {
                                 if ((*p == 'd' || *p == 'i') && sym->type != T_INT)
                                     sem_error(a->line, "scanf %%d requires an int variable, but '%s' is %s", a->name, type_name(sym->type));
-                                if ((*p == 'f' || (*p == 'l' && p[1] == 'f')) && sym->type != T_FLOAT)
+                                if (*p == 'f' && sym->type != T_FLOAT)
                                     sem_error(a->line, "scanf %%f requires a float variable, but '%s' is %s", a->name, type_name(sym->type));
+                                if (*p == 'l' && p[1] == 'f' && sym->type != T_DOUBLE) 
+                                   sem_error(a->line,"scanf %%lf requires a double variable, but '%s' is %s",a->name, type_name(sym->type));
                                 break;
                             }
                             if (*p == 'l' && p[1] == 'f') ++p;

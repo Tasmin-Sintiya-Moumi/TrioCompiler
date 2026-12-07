@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -93,11 +94,11 @@ static const char *hex_text(const char *s)
 static const char *gen_expr(const Node *e)
 {
     switch (e->kind) {
-    case N_INT_LIT:   return make("%ld", e->ival);
-    case N_FLOAT_LIT: return float_text(e->fval);
-    case N_BOOL_LIT:  return e->bval ? "true" : "false";
+    case N_INT_VAL:   return make("%ld", e->ival);
+    case N_FLOAT_VAL: return float_text(e->fval);
+    case N_BOOL:  return e->bval ? "true" : "false";
     case N_VAR:       return e->uname;
-    case N_STRING_LIT:return "";
+    case N_STRING:return "";
 
     case N_UNARY: {
         const char *a = gen_expr(e->a);
@@ -156,11 +157,11 @@ static void gen_stmt(const Node *s)
             emit("%s", buf);
         } else {
             for (const Node *a = s->a; a; a = a->next) {
-                if (a->kind == N_STRING_LIT) emit("printstr %s", hex_text(a->text ? a->text : ""));
+                if (a->kind == N_STRING) emit("printstr %s", hex_text(a->text ? a->text : ""));
                 else if (s->bval && !a->next) emit("print %s", gen_expr(a));
                 else emit("write %s", gen_expr(a));
             }
-            if (s->bval && s->a && (s->a->kind == N_STRING_LIT || s->a->next)) emit("println");
+            if (s->bval && s->a && (s->a->kind == N_STRING || s->a->next)) emit("println");
         }
         break;
 

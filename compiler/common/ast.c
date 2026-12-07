@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
@@ -15,23 +16,23 @@ Node *ast_new(NodeKind kind, int line)
     return n;
 }
 
-Node *ast_int_lit(long value, int line)
+Node *ast_int_val(long value, int line)
 {
-    Node *n = ast_new(N_INT_LIT, line);
+    Node *n = ast_new(N_INT_VAL, line);
     n->ival = value;
     return n;
 }
 
-Node *ast_float_lit(double value, int line)
+Node *ast_float_val(double value, int line)
 {
-    Node *n = ast_new(N_FLOAT_LIT, line);
+    Node *n = ast_new(N_FLOAT_VAL, line);
     n->fval = value;
     return n;
 }
 
-Node *ast_bool_lit(int value, int line)
+Node *ast_bool(int value, int line)
 {
-    Node *n = ast_new(N_BOOL_LIT, line);
+    Node *n = ast_new(N_BOOL, line);
     n->bval = value;
     return n;
 }
@@ -124,7 +125,7 @@ Node *ast_input(Node *vars, int line)
 
 Node *ast_string(char *text, int line)
 {
-    Node *n = ast_new(N_STRING_LIT, line);
+    Node *n = ast_new(N_STRING, line);
     n->text = text;
     return n;
 }
@@ -155,6 +156,7 @@ const char *type_name(Type t)
     switch (t) {
     case T_INT:   return "int";
     case T_FLOAT: return "float";
+    case T_DOUBLE: return "double";
     case T_BOOL:  return "bool";
     case T_ERROR: return "<error>";
     default:      return "<unknown>";
@@ -185,8 +187,9 @@ const char *op_symbol(Op op)
 static int is_expression(const Node *n)
 {
     switch (n->kind) {
-    case N_BINARY: case N_UNARY: case N_INT_LIT: case N_FLOAT_LIT:
-    case N_BOOL_LIT: case N_VAR: return 1;
+    case N_BINARY: case N_UNARY: case N_INT_VAL: 
+    case N_FLOAT_VAL: case N_DOUBLE_VAL:
+    case N_BOOL: case N_VAR: return 1;
     default: return 0;
     }
 }
@@ -206,11 +209,11 @@ static void describe(const Node *n, char *buf, size_t size)
     case N_INPUT:     len = snprintf(buf, size, "Input"); break;
     case N_BINARY:    len = snprintf(buf, size, "BinaryOp %s", op_symbol(n->op)); break;
     case N_UNARY:     len = snprintf(buf, size, "UnaryOp %s", op_symbol(n->op)); break;
-    case N_INT_LIT:   len = snprintf(buf, size, "IntLit %ld", n->ival); break;
-    case N_FLOAT_LIT: len = snprintf(buf, size, "FloatLit %g", n->fval); break;
-    case N_BOOL_LIT:  len = snprintf(buf, size, "BoolLit %s", n->bval ? "true" : "false"); break;
+    case N_INT_VAL:   len = snprintf(buf, size, "IntLit %ld", n->ival); break;
+    case N_FLOAT_VAL: len = snprintf(buf, size, "FloatLit %g", n->fval); break;
+    case N_BOOL:  len = snprintf(buf, size, "BoolLit %s", n->bval ? "true" : "false"); break;
     case N_VAR:       len = snprintf(buf, size, "Var %s", n->name); break;
-    case N_STRING_LIT:len = snprintf(buf, size, "StringLiteral"); break;
+    case N_STRING:len = snprintf(buf, size, "StringLiteral"); break;
     }
     if (len < 0 || (size_t)len >= size)
         return;                                  
