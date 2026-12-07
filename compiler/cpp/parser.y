@@ -179,10 +179,10 @@ block
     ;
 
 expr
-    : INT_VAL                   { $$ = ast_int_lit($1, @1.first_line); }
-    | FLOAT_VAL                 { $$ = ast_float_lit($1, @1.first_line); }
-    | TRUE                      { $$ = ast_bool_lit(1, @1.first_line); }
-    | FALSE                     { $$ = ast_bool_lit(0, @1.first_line); }
+    : INT_VAL                   { $$ = ast_int_val($1, @1.first_line); }
+    | FLOAT_VAL                 { $$ = ast_float_val($1, @1.first_line); }
+    | TRUE                      { $$ = ast_bool(1, @1.first_line); }
+    | FALSE                     { $$ = ast_bool(0, @1.first_line); }
     | IDENT                     { $$ = ast_var($1, @1.first_line); }
     | '(' expr ')'              { $$ = $2; }
     | NOT expr                  { $$ = ast_unary(OP_NOT, $2, @1.first_line); }

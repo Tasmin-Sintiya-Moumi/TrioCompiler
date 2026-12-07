@@ -173,8 +173,8 @@ block
     ;
 
 expr
-    : INT_VAL                   { $$ = ast_int_lit($1, @1.first_line); }
-    | FLOAT_VAL                 { $$ = ast_float_lit($1, @1.first_line); }
+    : INT_VAL                   { $$ = ast_int_val($1, @1.first_line); }
+    | FLOAT_VAL                 { $$ = ast_float_val($1, @1.first_line); }
     | IDENTITY                  { $$ = ast_var($1, @1.first_line); }
     | '(' expr ')'              { $$ = $2; }
     | NOT expr                  { $$ = ast_unary(OP_NOT, $2, @1.first_line); }
