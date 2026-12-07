@@ -148,7 +148,7 @@ static char *decode_string(const char *raw)
    enum yytokentype {
      INT_VAL = 258,
      FLOAT_VAL = 259,
-     IDENTITY = 260,
+     ID = 260,
      AND = 261,
      OR = 262,
      EQ = 263,

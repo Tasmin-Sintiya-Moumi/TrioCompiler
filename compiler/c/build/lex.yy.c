@@ -984,7 +984,7 @@ YY_RULE_SETUP
 case 20:
 YY_RULE_SETUP
 #line 71 "lexer.l"
-{ yylval.sval = strdup(yytext); TOKEN("IDENTITY", IDENTITY); }
+{ yylval.sval = strdup(yytext); TOKEN("ID", ID); }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
