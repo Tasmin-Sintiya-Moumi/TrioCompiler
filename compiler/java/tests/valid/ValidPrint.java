@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 public class ValidPrint {
+=======
+public public class ValidPrint {
+>>>>>>> 31605eb (Add valid test cases for Java syntax parser)
     public static void main(String[] args) {
         int a = 4;
         float pi = 3.14;
@@ -10,3 +14,9 @@ public class ValidPrint {
         System.out.println(ok);
     }
 }
+<<<<<<< HEAD
+=======
+ {
+    
+}
+>>>>>>> 31605eb (Add valid test cases for Java syntax parser)
