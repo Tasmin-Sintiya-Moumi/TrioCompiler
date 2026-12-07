@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> 687b733 (fixed code)
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,7 +66,11 @@ main_method
     ;
 
 stmt_list
+<<<<<<< HEAD
     : /* empty */               { $$ = NULL; }
+=======
+    :                           { $$ = NULL; }
+>>>>>>> 687b733 (fixed code)
     | stmt_list stmt            { $$ = ast_append($1, $2); }
     ;
 
@@ -170,4 +177,8 @@ void yyerror(const char *msg)
     if (strncmp(text, "syntax error, ", 14) == 0)
         text += 14;
     report_error(ERR_SYNTAX, yylloc.first_line, "%s", text);
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 687b733 (fixed code)
