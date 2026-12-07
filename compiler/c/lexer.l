@@ -68,7 +68,7 @@ ID  [a-zA-Z_][a-zA-Z0-9_]*
 "printf"                    { TOKEN("KEYWORD", PRINTF); }
 "scanf"                     { TOKEN("KEYWORD", SCANF); }
 
-{ID}                        { yylval.sval = strdup(yytext); TOKEN("IDENTITY", IDENTITY); }
+{ID}                        { yylval.sval = strdup(yytext); TOKEN("ID", ID); }
 
 {DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_VAL", FLOAT_VAL); }
 

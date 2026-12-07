@@ -1780,14 +1780,14 @@ yyreduce:
 
 /* Line 1464 of yacc.c  */
 #line 176 "parser.y"
-    { (yyval.node) = ast_int_lit((yyvsp[(1) - (1)].ival), (yylsp[(1) - (1)]).first_line); ;}
+    { (yyval.node) = ast_int_val((yyvsp[(1) - (1)].ival), (yylsp[(1) - (1)]).first_line); ;}
     break;
 
   case 39:
 
 /* Line 1464 of yacc.c  */
 #line 177 "parser.y"
-    { (yyval.node) = ast_float_lit((yyvsp[(1) - (1)].fval), (yylsp[(1) - (1)]).first_line); ;}
+    { (yyval.node) = ast_float_val((yyvsp[(1) - (1)].fval), (yylsp[(1) - (1)]).first_line); ;}
     break;
 
   case 40:

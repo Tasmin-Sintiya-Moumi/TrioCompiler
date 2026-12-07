@@ -56,7 +56,7 @@ static char *decode_string(const char *raw)
 
 %token <ival> INT_VAL   "integer literal"
 %token <fval> FLOAT_VAL "floating-point literal"
-%token <sval> IDENTITY     "identifier"
+%token <sval> ID     "identifier"
 %token AND "&&"  OR "||"  EQ "=="  NE "!="  LE "<="  GE ">="
 %token <sval> STRING "string"
 %token INT "keyword int"  FLOAT "keyword float"  DOUBLE "keyword double" VOID "keyword void"
@@ -116,8 +116,8 @@ declarator_list
     ;
 
 declarator
-    : IDENTITY                             { $$ = ast_decl(T_UNKNOWN, $1, NULL, @1.first_line); }
-    | IDENTITY '=' expr                    { $$ = ast_decl(T_UNKNOWN, $1, $3, @1.first_line); }
+    : ID                             { $$ = ast_decl(T_UNKNOWN, $1, NULL, @1.first_line); }
+    | ID '=' expr                    { $$ = ast_decl(T_UNKNOWN, $1, $3, @1.first_line); }
     ;
 
 type_spec
@@ -127,7 +127,7 @@ type_spec
     ;
 
 assign_stmt
-    : IDENTITY '=' expr ';'        { $$ = ast_assign($1, $3, @1.first_line); }
+    : ID '=' expr ';'        { $$ = ast_assign($1, $3, @1.first_line); }
     ;
 
 if_stmt
@@ -164,8 +164,8 @@ input_stmt
     ;
 
 input_args
-    : '&' IDENTITY                 { $$ = ast_var($2, @2.first_line); }
-    | input_args ',' '&' IDENTITY  { $$ = ast_append($1, ast_var($4, @4.first_line)); }
+    : '&' ID                 { $$ = ast_var($2, @2.first_line); }
+    | input_args ',' '&' ID  { $$ = ast_append($1, ast_var($4, @4.first_line)); }
     ;
 
 block
@@ -175,7 +175,7 @@ block
 expr
     : INT_VAL                   { $$ = ast_int_val($1, @1.first_line); }
     | FLOAT_VAL                 { $$ = ast_float_val($1, @1.first_line); }
-    | IDENTITY                  { $$ = ast_var($1, @1.first_line); }
+    | ID                        { $$ = ast_var($1, @1.first_line); }
     | '(' expr ')'              { $$ = $2; }
     | NOT expr                  { $$ = ast_unary(OP_NOT, $2, @1.first_line); }
     | expr '+' expr             { $$ = ast_binary(OP_ADD, $1, $3, @2.first_line); }
