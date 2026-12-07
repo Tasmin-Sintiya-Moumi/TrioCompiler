@@ -87,8 +87,8 @@ using_opt
     ;
 
 main_function
-    : INT_KW MAIN '(' ')' block         { $$ = $5; }
-    | INT_KW MAIN '(' VOID ')' block    { $$ = $6; }
+    : INT MAIN '(' ')' block         { $$ = $5; }
+    | INT MAIN '(' VOID ')' block    { $$ = $6; }
     ;
 
 stmt_list
@@ -162,7 +162,7 @@ output_items
 
 output_item
     : expr                           { $$ = $1; }
-    | STRING_LIT                     { char *v = decode_string($1); free($1); $$ = ast_string(v, @1.first_line); }
+    | STRING                         { char *v = decode_string($1); free($1); $$ = ast_string(v, @1.first_line); }
     ;
 
 input_stmt
