@@ -1,4 +1,4 @@
-public import java.util.Scanner;
+import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -16,8 +16,6 @@ public class Main {
         while (a > 0) {
             a = a - 1;
         }
+        sc.close();
     }
-}
- {
-    
 }

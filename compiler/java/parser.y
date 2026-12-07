@@ -1,4 +1,3 @@
-
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,7 +6,7 @@
 #include "error.h"
 
 int yylex(void);
-void yyerror(const char *msg);
+void yyerror(const char *s);
 
 Node *ast_root = NULL;
 %}
@@ -28,24 +27,24 @@ Node *ast_root = NULL;
     Node  *node;
 }
 
-%token <ival> INT_LIT   "integer literal"
-%token <fval> FLOAT_LIT "floating-point literal"
+%token <ival> INT_VAL   "integer literal"
+%token <fval> FLOAT_VAL "floating-point literal"
 %token <sval> IDENT     "identifier"
-%token <sval> STRING_LIT "string literal" INPUT_INT INPUT_DOUBLE
+%token <sval> STRING "string literal" INPUT_INT INPUT_DOUBLE
 %token AND "&&"  OR "||"  EQ "=="  NE "!="  LE "<="  GE ">="
-%token INT_KW "keyword int"  FLOAT_KW "keyword float"  BOOL_KW "keyword boolean"  VOID "keyword void"
+%token INT "keyword int"  FLOAT "keyword float" DOUBLE "keyword double" BOOL "keyword boolean"  VOID "keyword void"
 %token IF "keyword if"  ELSE "keyword else"  WHILE "keyword while"
 %token PUBLIC "keyword public"  CLASS "keyword class"  STATIC "keyword static"
 %token MAIN "main"  STRING_KW "String"  PRINTLN "System.out.println" PRINT "System.out.print"
-%token TRUE_KW "true"  FALSE_KW "false"
+%token TRUE "true"  FALSE "false"
 
 %left OR
 %left AND
 %left EQ NE
-%left '<' '>' LE GE
+%left LT GT LE GE
 %left '+' '-'
 %left '*' '/' '%'
-%right '!'
+%right NOT
 
 %type <node> stmt_list stmt decl_stmt declarator_list declarator assign_stmt if_stmt while_stmt print_stmt block expr main_method
 %type <type> type_spec
@@ -98,9 +97,10 @@ declarator
     ;
 
 type_spec
-    : INT_KW                    { $$ = T_INT; }
-    | FLOAT_KW                  { $$ = T_FLOAT; }
-    | BOOL_KW                   { $$ = T_BOOL; }
+    : INT                       { $$ = T_INT; }
+    | FLOAT                     { $$ = T_FLOAT; }
+    | DOUBLE                    { $$ = T_DOUBLE; }
+    | BOOL                      { $$ = T_BOOL; }
     ;
 
 assign_stmt
@@ -125,13 +125,13 @@ while_stmt
 print_stmt
     : PRINTLN '(' expr ')' ';' { $$ = ast_print($3, @1.first_line); }
     | PRINT '(' expr ')' ';'   { $$ = ast_output($3, 0, @1.first_line); }
-    | PRINTLN '(' STRING_LIT '+' expr ')' ';'
+    | PRINTLN '(' STRING '+' expr ')' ';'
         { $$ = ast_output(ast_append(ast_string($3, @1.first_line), $5), 1, @1.first_line); }
-    | PRINT '(' STRING_LIT '+' expr ')' ';'
+    | PRINT '(' STRING '+' expr ')' ';'
         { $$ = ast_output(ast_append(ast_string($3, @1.first_line), $5), 0, @1.first_line); }
-    | PRINTLN '(' STRING_LIT ')' ';'
+    | PRINTLN '(' STRING ')' ';'
         { $$ = ast_print(ast_string($3, @1.first_line), @1.first_line); }
-    | PRINT '(' STRING_LIT ')' ';'
+    | PRINT '(' STRING ')' ';'
         { $$ = ast_output(ast_string($3, @1.first_line), 0, @1.first_line); }
     ;
 
@@ -140,20 +140,20 @@ block
     ;
 
 expr
-    : INT_LIT                   { $$ = ast_int_lit($1, @1.first_line); }
-    | FLOAT_LIT                 { $$ = ast_float_lit($1, @1.first_line); }
-    | TRUE_KW                   { $$ = ast_bool_lit(1, @1.first_line); }
-    | FALSE_KW                  { $$ = ast_bool_lit(0, @1.first_line); }
+    : INT_VAL                   { $$ = ast_int_val($1, @1.first_line); }
+    | FLOAT_VAL                 { $$ = ast_float_val($1, @1.first_line); }
+    | TRUE                      { $$ = ast_bool(1, @1.first_line); }
+    | FALSE                     { $$ = ast_bool(0, @1.first_line); }
     | IDENT                     { $$ = ast_var($1, @1.first_line); }
     | '(' expr ')'              { $$ = $2; }
-    | '!' expr                  { $$ = ast_unary(OP_NOT, $2, @1.first_line); }
+    | NOT expr                  { $$ = ast_unary(OP_NOT, $2, @1.first_line); }
     | expr '+' expr             { $$ = ast_binary(OP_ADD, $1, $3, @2.first_line); }
     | expr '-' expr             { $$ = ast_binary(OP_SUB, $1, $3, @2.first_line); }
     | expr '*' expr             { $$ = ast_binary(OP_MUL, $1, $3, @2.first_line); }
     | expr '/' expr             { $$ = ast_binary(OP_DIV, $1, $3, @2.first_line); }
     | expr '%' expr             { $$ = ast_binary(OP_MOD, $1, $3, @2.first_line); }
-    | expr '<' expr             { $$ = ast_binary(OP_LT,  $1, $3, @2.first_line); }
-    | expr '>' expr             { $$ = ast_binary(OP_GT,  $1, $3, @2.first_line); }
+    | expr LT expr              { $$ = ast_binary(OP_LT,  $1, $3, @2.first_line); }
+    | expr GT expr              { $$ = ast_binary(OP_GT,  $1, $3, @2.first_line); }
     | expr LE expr              { $$ = ast_binary(OP_LE,  $1, $3, @2.first_line); }
     | expr GE expr              { $$ = ast_binary(OP_GE,  $1, $3, @2.first_line); }
     | expr EQ expr              { $$ = ast_binary(OP_EQ,  $1, $3, @2.first_line); }
@@ -164,9 +164,9 @@ expr
 
 %%
 
-void yyerror(const char *msg)
+void yyerror(const char *s)
 {
-    const char *text = msg;
+    const char *text = s;
     if (strncmp(text, "syntax error, ", 14) == 0)
         text += 14;
     report_error(ERR_SYNTAX, yylloc.first_line, "%s", text);
