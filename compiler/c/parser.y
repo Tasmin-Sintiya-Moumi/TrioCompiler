@@ -53,7 +53,7 @@ static char *decode_string(const char *raw)
 #include "ast.h"
 }
 
-%define parse.error verbose
+%error-verbose
 %expect 0
 
 %union {
@@ -65,7 +65,7 @@ static char *decode_string(const char *raw)
 }
 
 %token INT FLOAT BOOL
-%token IF ELSE WHILE PRINT
+%token IF WHILE PRINT
 %token PRINTF SCANF RETURN
 %token TRUE FALSE
 
@@ -83,6 +83,9 @@ static char *decode_string(const char *raw)
 %left '+' '-'
 %left '*' '/' '%'
 %right '!'
+
+%nonassoc IF_WITHOUT_ELSE
+%nonassoc ELSE
 
 %type <node> main_function
 %type <node> stmt_list stmt
@@ -118,14 +121,14 @@ main_function
     ;
 
 stmt_list
-    : %empty
-      {
-          $$ = NULL;
-      }
+    :
+    {
+        $$ = NULL;
+    }
     | stmt_list stmt
-      {
-          $$ = ast_append($1, $2);
-      }
+    {
+        $$ = ast_append($1, $2);
+    }
     ;
 
 stmt
@@ -205,7 +208,7 @@ assign_stmt
     ;
 
 if_stmt
-    : IF '(' expr ')' block
+    : IF '(' expr ')' block %prec IF_WITHOUT_ELSE
       {
           $$ = ast_if($3, $5, NULL, yylineno);
       }
@@ -247,14 +250,14 @@ printf_stmt
     ;
 
 printf_args_opt
-    : %empty
-      {
-          $$ = NULL;
-      }
+    :
+    {
+        $$ = NULL;
+    }
     | ',' printf_args
-      {
-          $$ = $2;
-      }
+    {
+        $$ = $2;
+    }
     ;
 
 printf_args
