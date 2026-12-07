@@ -58,7 +58,7 @@ IDCHAR  [A-Za-z0-9_]
 "int"                       { TOKEN("KEYWORD", INT); }
 "float"                     { TOKEN("KEYWORD", FLOAT); }
 "double"                    { TOKEN("KEYWORD", DOUBLE); }
-"boolean"                   { TOKEN("KEYWORD", BOOL_KW); }
+"boolean"                   { TOKEN("KEYWORD", BOOL); }
 "void"                      { TOKEN("KEYWORD", VOID); }
 "if"                        { TOKEN("KEYWORD", IF); }
 "else"                      { TOKEN("KEYWORD", ELSE); }
@@ -74,6 +74,7 @@ IDCHAR  [A-Za-z0-9_]
 "Scanner"[ \t]+{LETTER}{IDCHAR}*[ \t]*"="[ \t]*"new Scanner(System.in);" { }
 {LETTER}{IDCHAR}*".close();" { }
 {LETTER}{IDCHAR}*".nextInt()" { yytext[yyleng - 10] = '\0'; yylval.sval = strdup(yytext); TOKEN("INPUT", INPUT_INT); }
+{LETTER}{IDCHAR}*".nextFloat()" { yytext[yyleng - 11] = '\0'; yylval.sval = strdup(yytext); TOKEN("INPUT", INPUT_FLOAT); }
 {LETTER}{IDCHAR}*".nextDouble()" { yytext[yyleng - 13] = '\0'; yylval.sval = strdup(yytext); TOKEN("INPUT", INPUT_DOUBLE); }
 
 \"([^\\\"\n]|\\.)*\" {
@@ -106,7 +107,7 @@ IDCHAR  [A-Za-z0-9_]
 
 {LETTER}{IDCHAR}*           { yylval.sval = strdup(yytext); TOKEN("IDENT", IDENT); }
 
-{DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_VAL", FLOAT_VAL;) }
+{DIGIT}+"."{DIGIT}+         { yylval.fval = atof(yytext); TOKEN("FLOAT_VAL", FLOAT_VAL); }
 
 {DIGIT}+                    {
                                 errno = 0;

@@ -30,12 +30,12 @@ Node *ast_root = NULL;
 %token <ival> INT_VAL   "integer literal"
 %token <fval> FLOAT_VAL "floating-point literal"
 %token <sval> IDENT     "identifier"
-%token <sval> STRING "string literal" INPUT_INT INPUT_DOUBLE
+%token <sval> STRING "string literal" INPUT_INT INPUT_FLOAT INPUT_DOUBLE
 %token AND "&&"  OR "||"  EQ "=="  NE "!="  LE "<="  GE ">="
 %token INT "keyword int"  FLOAT "keyword float" DOUBLE "keyword double" BOOL "keyword boolean"  VOID "keyword void"
 %token IF "keyword if"  ELSE "keyword else"  WHILE "keyword while"
 %token PUBLIC "keyword public"  CLASS "keyword class"  STATIC "keyword static"
-%token MAIN "main"  STRING_KW "String"  PRINTLN "System.out.println" PRINT "System.out.print"
+%token MAIN "main"  STRING_KW "String"  PRINTLN "System.out.println" PRINT "System.out.print" SHL "<<"  SHR ">>"
 %token TRUE "true"  FALSE "false"
 
 %left OR
@@ -107,7 +107,10 @@ assign_stmt
     : IDENT '=' expr ';'        { $$ = ast_assign($1, $3, @1.first_line); }
     | IDENT '=' INPUT_INT ';'   { free($3); $$ = ast_input(ast_var($1, @1.first_line), @1.first_line); }
     | IDENT '=' INPUT_DOUBLE ';'{ free($3); $$ = ast_input(ast_var($1, @1.first_line), @1.first_line); }
+    | IDENT '=' INPUT_FLOAT ';' { free($3);$$ = ast_input(ast_var($1, @1.first_line), @1.first_line);}
     ;
+
+
 
 if_stmt
     : IF '(' expr ')' block
