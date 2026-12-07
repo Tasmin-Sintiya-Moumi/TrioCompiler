@@ -187,8 +187,8 @@ const char *op_symbol(Op op)
 static int is_expression(const Node *n)
 {
     switch (n->kind) {
-    case N_BINARY: case N_UNARY: case N_INT_VAL: 
-    case N_FLOAT_VAL: case N_DOUBLE_VAL:
+    case N_BINARY: case N_UNARY: 
+    case N_INT_VAL: case N_FLOAT_VAL:
     case N_BOOL: case N_VAR: return 1;
     default: return 0;
     }
